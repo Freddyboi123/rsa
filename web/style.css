@@ -1,0 +1,133 @@
+:root {
+  --bg: #f7f7f5;
+  --panel: #ffffff;
+  --text: #1f2328;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --alice: #2563eb;
+  --bob: #1e293b;
+  --eva: #c2410c;
+  --good: #16a34a;
+  --bad: #dc2626;
+  --key: #ca8a04;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+main { max-width: 1400px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { margin: 0 0 4px; }
+h2 { margin: 0 0 12px; font-size: 20px; }
+h3 { margin: 14px 0 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
+code { font-family: ui-monospace, Consolas, monospace; }
+.intro { color: var(--muted); margin: 0 0 16px; max-width: 90ch; }
+.hint { color: var(--muted); font-size: 13px; margin: 4px 0; }
+.error { color: var(--bad); font-size: 14px; margin: 6px 0; min-height: 0; }
+.error:empty { display: none; }
+
+/* ---------- Progress steps ---------- */
+.steps { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 20px; flex-wrap: wrap; counter-reset: step; }
+.steps li {
+  counter-increment: step;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--line); color: var(--muted); font-size: 14px;
+}
+.steps li::before { content: counter(step) ". "; font-weight: 700; }
+.steps li.current { background: var(--text); color: #fff; }
+.steps li.done { background: #dcfce7; color: var(--good); }
+.steps li.done::before { content: "✓ "; }
+
+/* ---------- The three people ---------- */
+.stage { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .stage { grid-template-columns: 1fr; } }
+
+.person, .panel {
+  background: var(--panel); border-radius: 10px; padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+.person { border-top: 5px solid; }
+.person.alice { border-color: var(--alice); }
+.person.bob { border-color: var(--bob); }
+.person.eva { border-color: var(--eva); }
+.person h2 small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+.avatar { font-size: 26px; vertical-align: -3px; }
+.panel { margin-top: 16px; }
+
+.box { background: var(--bg); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; }
+.received-key.has-key { background: #eff6ff; color: var(--alice); font-weight: 600; }
+
+label { font-size: 14px; font-weight: 600; }
+textarea, input {
+  font: inherit; width: 100%; padding: 8px; margin: 4px 0 10px;
+  border: 1px solid #d1d5db; border-radius: 6px;
+}
+button {
+  font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #d1d5db;
+  background: #fff; cursor: pointer;
+}
+button.primary { background: var(--text); color: #fff; border-color: var(--text); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.link { border: none; background: none; padding: 0 4px; color: var(--alice); text-decoration: underline; font-size: 13px; }
+.alice button.primary { background: var(--alice); border-color: var(--alice); }
+.eva button { border-color: var(--eva); color: var(--eva); }
+
+.key-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: end; }
+.key-form input { margin-bottom: 0; }
+.presets { font-size: 13px; color: var(--muted); margin: 8px 0; }
+
+/* ---------- Key values ---------- */
+.calc { padding-left: 20px; margin: 12px 0; font-size: 14px; line-height: 1.7; }
+.calc b { font-weight: 600; }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.key { border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.key code { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.key small { font-size: 12px; }
+.key.public { border: 2px solid var(--alice); color: var(--alice); }
+.key.private { background: var(--bob); color: #fff; }
+.key.private small { color: #fbbf24; }
+
+/* ---------- Numbers and messages ---------- */
+.numbers { border-collapse: collapse; width: 100%; font-size: 14px; }
+.numbers th { text-align: right; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--text); padding: 4px 8px; }
+.numbers td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); font-family: ui-monospace, Consolas, monospace; }
+.numbers th:first-child, .numbers td:first-child { text-align: left; }
+.clickable tbody tr { cursor: pointer; }
+.clickable tbody tr:hover { background: #fef9c3; }
+.cipher { font-family: ui-monospace, Consolas, monospace; font-size: 13px; word-break: break-word; background: var(--bg); padding: 8px; border-radius: 6px; margin: 0; }
+.decrypted { font-size: 22px; font-weight: 700; color: var(--good); margin: 12px 0 4px; }
+.decrypted.wrong { color: var(--bad); }
+.decrypted:empty { display: none; }
+
+/* ---------- Eva ---------- */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.original { font-size: 18px; font-weight: 700; filter: blur(4px); transition: filter .3s; margin: 0; }
+.original:hover { filter: none; }
+.garbled { font-family: ui-monospace, Consolas, monospace; color: var(--eva); word-break: break-all; }
+.eva.intercepting { animation: flash 1s; }
+@keyframes flash { 0%, 100% { box-shadow: 0 1px 3px rgba(0,0,0,.08); } 50% { box-shadow: 0 0 0 4px var(--eva); } }
+
+/* ---------- The network and the animation ---------- */
+.wire {
+  position: relative; height: 56px; margin-bottom: 16px;
+  border-bottom: 3px dashed #9ca3af;
+}
+.wire-label { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.traveller {
+  position: absolute; bottom: -18px; left: 0;
+  font-size: 30px; line-height: 1; padding: 2px 6px;
+  background: var(--panel); border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+
+/* ---------- Wrong key ---------- */
+.wrong-key { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+.wrong-key summary { cursor: pointer; font-weight: 600; }
+.wrong-key input { width: 140px; display: inline-block; }
+
+/* ---------- Trace and history ---------- */
+.trace td:last-child, .trace th:last-child { text-align: left; font-family: system-ui, sans-serif; }
+.trace tr.final td { font-weight: 700; color: var(--good); }
+.history { padding-left: 20px; margin: 0; font-size: 14px; line-height: 1.8; }
+.history time { color: var(--muted); font-family: ui-monospace, Consolas, monospace; margin-right: 8px; }

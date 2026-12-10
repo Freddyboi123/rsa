@@ -1,0 +1,9 @@
+out/
+target/
+
+### IntelliJ IDEA ###
+.idea/
+*.iml
+
+### VS Code ###
+.vscode/

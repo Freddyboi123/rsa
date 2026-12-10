@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSA Secret Messenger</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+  <header>
+    <h1>RSA Secret Messenger</h1>
+    <p class="intro">Alice wants to send Bob a secret message. Eva is listening on the network.
+      Follow the steps from left to right. Every RSA calculation runs in Java; this page only shows the results.
+      Click a row in a table to see the Square-and-Multiply calculation behind it.</p>
+    <ol class="steps" id="steps">
+      <li data-step="1">Bob makes his keys</li>
+      <li data-step="2">Bob shares his public key</li>
+      <li data-step="3">Alice encrypts and sends</li>
+      <li data-step="4">Eva intercepts</li>
+      <li data-step="5">Bob decrypts</li>
+    </ol>
+  </header>
+
+  <section class="stage">
+
+    <!-- ===================== ALICE ===================== -->
+    <article class="person alice" id="alice">
+      <h2><span class="avatar">👩</span> Alice <small>sender</small></h2>
+
+      <div class="box received-key" id="alice-key">Waiting for Bob's public key…</div>
+
+      <label for="message">Secret message</label>
+      <textarea id="message" rows="3">Vi mødes kl. 14</textarea>
+      <button id="send" class="primary" disabled>Encrypt and send to Bob</button>
+      <p class="error" id="alice-error"></p>
+
+      <div id="alice-result" hidden>
+        <h3>Each character becomes a number, then <code>c = m<sup>e</sup> mod n</code></h3>
+        <table class="numbers clickable">
+          <thead><tr><th>Character</th><th>m</th><th>c</th></tr></thead>
+          <tbody id="alice-table"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- ===================== NETWORK + EVA ===================== -->
+    <div class="middle">
+      <div class="wire" id="wire">
+        <span class="wire-label">the network: anyone can listen</span>
+        <div class="traveller" id="traveller" hidden></div>
+      </div>
+
+      <article class="person eva" id="eva">
+        <h2><span class="avatar">🕵️</span> Eva <small>listening</small></h2>
+
+        <div class="box">
+          <strong>What Eva knows:</strong>
+          <span id="eva-knows">nothing yet</span>
+        </div>
+
+        <div id="eva-intercepted" hidden>
+          <div class="compare">
+            <div>
+              <h3>Alice wrote</h3>
+              <p class="original" id="eva-original"></p>
+              <p class="hint">Eva cannot see this. It is shown here so you can compare.</p>
+            </div>
+            <div>
+              <h3>Eva intercepts</h3>
+              <p class="cipher" id="eva-cipher"></p>
+              <p class="hint">As characters: <span class="garbled" id="eva-garbled"></span></p>
+            </div>
+          </div>
+
+          <button id="crack">Try to crack it: factor n</button>
+          <p class="error" id="eva-error"></p>
+          <ol class="calc" id="crack-result" hidden></ol>
+        </div>
+      </article>
+    </div>
+
+    <!-- ===================== BOB ===================== -->
+    <article class="person bob" id="bob">
+      <h2><span class="avatar">👨</span> Bob <small>receiver</small></h2>
+
+      <form id="key-form" class="key-form">
+        <label>p <input id="p" type="number" value="61" min="2"></label>
+        <label>q <input id="q" type="number" value="53" min="2"></label>
+        <label>e <input id="e" type="number" value="17" min="2"></label>
+        <button type="submit" class="primary">Generate keys</button>
+      </form>
+      <p class="presets">Examples:
+        <button type="button" class="link" data-p="11" data-q="13" data-e="7">course (11, 13, 7)</button>
+        <button type="button" class="link" data-p="61" data-q="53" data-e="17">slide 10 (61, 53, 17)</button>
+        <button type="button" class="link" data-p="101" data-q="113" data-e="3">bigger (101, 113, 3)</button>
+      </p>
+      <p class="error" id="key-error"></p>
+
+      <div id="bob-keys" hidden>
+        <ol class="calc" id="key-steps"></ol>
+        <div class="keys">
+          <div class="key public"><small>Public key: anyone may see</small><code id="public-key"></code></div>
+          <div class="key private"><small>Private key: only Bob</small><code id="private-key"></code></div>
+        </div>
+        <button id="share" class="primary">Send public key to Alice</button>
+      </div>
+
+      <div id="bob-inbox" hidden>
+        <h3>Inbox</h3>
+        <p class="cipher" id="inbox-cipher"></p>
+        <button id="decrypt" class="primary">Decrypt with private key</button>
+        <p class="error" id="bob-error"></p>
+
+        <div id="bob-result" hidden>
+          <h3><code>m = c<sup>d</sup> mod n</code>, then each number becomes a character again</h3>
+          <table class="numbers clickable">
+            <thead><tr><th>c</th><th>m</th><th>Character</th></tr></thead>
+            <tbody id="bob-table"></tbody>
+          </table>
+          <p class="decrypted" id="bob-message"></p>
+        </div>
+
+        <details class="wrong-key">
+          <summary>What if Bob uses a wrong private key?</summary>
+          <p>Try another d. It starts as e, which means "decrypting with the public key" (slide 22).</p>
+          <label>wrong d <input id="wrong-d" type="number" min="1"></label>
+          <button id="decrypt-wrong">Decrypt with wrong key</button>
+          <p class="decrypted wrong" id="wrong-message"></p>
+        </details>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================== STEP-BY-STEP CALCULATION ===================== -->
+  <section class="panel" id="trace" hidden>
+    <h2>Step by step: <span id="trace-title"></span></h2>
+    <p class="hint">Square-and-Multiply: each loop iteration looks at the last bit of the exponent.
+      If the bit is 1, the base is multiplied into the result. Then the base is squared and the bit is removed.</p>
+    <table class="numbers trace">
+      <thead><tr><th>Iteration</th><th>exponent</th><th>in binary</th><th>base</th><th>result</th><th>What happened</th></tr></thead>
+      <tbody id="trace-table"></tbody>
+    </table>
+    <p id="trace-summary"></p>
+  </section>
+
+  <!-- ===================== HISTORY ===================== -->
+  <section class="panel">
+    <h2>History</h2>
+    <ol class="history" id="history"><li class="hint">Nothing has happened yet.</li></ol>
+  </section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>
