@@ -91,13 +91,13 @@ public class SimpleRsa {
      * When the remainder reaches 1, that count is the inverse.
      */
     public static long modInverse(long a, long modulus) {
-        long previousRemainder = a;
-        long remainder = modulus;
+        long previousRemainder = a; 
+        long remainder = modulus; 
         long previousCount = 1; // previousRemainder ≡ previousCount * a  (mod modulus)
         long count = 0;         // remainder         ≡ count * a          (mod modulus)
 
         while (remainder != 0) {
-            long quotient = previousRemainder / remainder;
+            long quotient = previousRemainder / remainder; //
 
             long nextRemainder = previousRemainder - quotient * remainder;
             previousRemainder = remainder;
